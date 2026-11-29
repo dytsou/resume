@@ -3,14 +3,8 @@ import { defineConfig } from 'vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { createStaticIndex } from './scripts/shared/static-index.mjs';
 
-const deployBase =
-  process.env.BASE_PATH ??
-  (process.env.GITHUB_PAGES === 'true' || process.env.CF_PAGES === '1'
-    ? '/resume/'
-    : '/');
-
-// Cloudflare Worker subpath routes (dy.tsou.me/resume*) serve files under dist/resume/.
-const workerSubpath = process.env.WORKER_SUBPATH === 'true';
+// Served at dy.tsou.me/resume/ (assets.base_path in wrangler.toml), in dev too.
+const deployBase = process.env.BASE_PATH ?? '/resume/';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -32,8 +26,5 @@ export default defineConfig({
     cloudflare(),
   ],
   base: deployBase,
-  build: {
-    outDir: workerSubpath ? 'dist/resume' : 'dist',
-  },
   optimizeDeps: {},
 });

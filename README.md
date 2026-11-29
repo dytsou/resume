@@ -1,6 +1,6 @@
 # LaTeX Resume Converter
 
-This project converts LaTeX documents into styled, responsive HTML and serves the generated resume as a static HTML page with a small Vanilla JS enhancement. The production site is deployed to Cloudflare Pages and is available at [dy.tsou.me/resume](https://dy.tsou.me/resume/).
+This project converts LaTeX documents into styled, responsive HTML and serves the generated resume as a static HTML page with a small Vanilla JS enhancement. The production site is deployed as a Cloudflare Worker with static assets and is available at [dy.tsou.me/resume](https://dy.tsou.me/resume/).
 
 ## Features
 
@@ -62,7 +62,7 @@ Generated HTML (and certified PDF) files are written to `public/converted-docs/`
 
 ## Configuration
 
-`BASE_PATH` controls the URL prefix used by Vite. The production front-door route uses `/resume/`; local development and the standalone Cloudflare Pages preview use `/`. Set `WORKER_SUBPATH=true` when building assets into `dist/resume/` for a Worker mounted under `/resume`.
+The site is served at `/resume/` everywhere, including `pnpm run dev`. `wrangler.toml` sets `assets.base_path = "/resume"`, so the build output keeps its files at the root while Workers Static Assets serves them under the prefix; Vite's `base` (overridable with `BASE_PATH`) matches it. Paths in `public/_headers` use the full public path, including `/resume`.
 
 When `public/converted-docs/resume.pdf` exists after convert, the download button links to that file under the site base path.
 
@@ -85,14 +85,14 @@ When `public/converted-docs/resume.pdf` exists after convert, the download butto
 
 ## CI and Deployment
 
-`.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `dist/index.html`, checks the `/resume/` asset prefix, and validates `deploy-contract.json`.
+`.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `dist/client/index.html` and `dist/resume/wrangler.json`, and checks the `/resume/` asset prefix.
 
-`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It builds with `BASE_PATH=/resume/`, uploads the `dist/` artifact, and deploys it to the `dy-tsou-resume` Cloudflare Pages project. The deployment action also registers the `/resume/` front-door route in the `dytsou/site` manifest.
+`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It uploads the `dist/` artifact and runs `wrangler deploy --config dist/resume/wrangler.json`, the config the Cloudflare Vite plugin generates from `wrangler.toml`. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
 
 The configured deployment URLs are:
 
 - Canonical: `https://dy.tsou.me/resume/`
-- Cloudflare Pages preview: `https://resume.tsou.me`
+- Custom domain: `https://resume.tsou.me` (redirects to the canonical URL)
 
 To deploy locally with Wrangler:
 
@@ -100,7 +100,7 @@ To deploy locally with Wrangler:
 pnpm run deploy
 ```
 
-The GitHub Actions deployment requires `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `MANIFEST_REPO_TOKEN` secrets.
+The GitHub Actions deployment requires `CLOUDFLARE_API_TOKEN` (Workers Scripts edit on the account, Workers Routes edit on the `tsou.me` zone) and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
 The publish workflow publishes the `@dytsou/resume-converter` package to npmjs and GitHub Packages when its package or converter sources change.
 
@@ -119,8 +119,8 @@ resume/
 ├── public/                        # Static assets and generated conversion output
 ├── tests/                         # Node.js unit tests
 ├── vite.config.ts                 # Vite and deployment path configuration
-├── wrangler.toml                  # Cloudflare configuration (Pages/assets build)
-└── deploy-contract.json           # Deployment invariants checked in CI
+├── worker/canonical.mjs           # Redirects requests outside /resume to the canonical URL
+└── wrangler.toml                  # Cloudflare Worker, assets and routes
 ```
 
 ## Technologies

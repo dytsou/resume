@@ -165,8 +165,6 @@ jobs:
       - name: Build project
         run: pnpm run build
         env:
-          # Served under the front door at dy.tsou.me/resume/, so assets must be prefixed.
-          BASE_PATH: /resume/
           # Fail closed when certified convert cannot produce resume HTML+PDF.
           CONVERT_REQUIRE_CERTIFIED: '1'
 
@@ -185,28 +183,16 @@ jobs:
             if (!resume.pdfPath) throw new Error('missing pdfPath');
             console.log('certified-convert: ok', resume.converter ?? '');
           "
-          test -f dist/converted-docs/resume.pdf || test -f dist/resume/converted-docs/resume.pdf
+          test -f dist/client/converted-docs/resume.pdf
 
       - name: Verify build output
         if: github.ref == 'refs/heads/main'
         run: |
-          test -f dist/index.html
-          # Assets must be prefixed for the front-door mount at /resume/.
-          grep -q '"/resume/assets/' dist/index.html \
-            || grep -q "'/resume/assets/" dist/index.html \
-            || grep -q '/resume/assets/' dist/index.html
-
-      - name: Verify deploy contract
-        if: github.ref == 'refs/heads/main'
-        run: |
-          node --input-type=module -e "
-            import { readFileSync, existsSync } from 'node:fs';
-            const c = JSON.parse(readFileSync('deploy-contract.json', 'utf8'));
-            if (c.ownerRepo !== 'dytsou/resume') throw new Error('ownerRepo');
-            if (c.outputDir !== 'dist') throw new Error('outputDir');
-            if (!existsSync('dist/index.html')) throw new Error('missing dist/index.html');
-            console.log('verify-deploy-contract: ok');
-          "
+          # Static files in dist/client, the Worker and its deploy config in dist/resume.
+          test -f dist/client/index.html
+          test -f dist/resume/wrangler.json
+          # Served at dy.tsou.me/resume/ (assets.base_path), so asset URLs carry the prefix.
+          grep -q '/resume/assets/' dist/client/index.html
 
       - name: Upload build artifact
         if: github.ref == 'refs/heads/main'
@@ -214,5 +200,6 @@ jobs:
         with:
           name: dist
           path: dist
+          include-hidden-files: true
           retention-days: 1
           if-no-files-found: error
