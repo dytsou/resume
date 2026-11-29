@@ -87,7 +87,7 @@ When `public/converted-docs/resume.pdf` exists after convert, the download butto
 
 `.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `dist/client/index.html` and `dist/resume/wrangler.json`, and checks the `/resume/` asset prefix.
 
-`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It uploads the `dist/` artifact and runs `wrangler deploy --config dist/resume/wrangler.json`, the config the Cloudflare Vite plugin generates from `wrangler.toml`. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
+`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It runs `wrangler deploy --config wrangler.toml --assets <artifact>/client`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
 
 The configured deployment URLs are:
 
