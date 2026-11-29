@@ -1,6 +1,10 @@
 name = "resume"
 account_id = "c457ded6af8937c1aa9032b5396f2f05"
 compatibility_date = "2026-06-25"
+compatibility_flags = ["nodejs_compat"]
+# Only runs for requests outside /resume (assets.base_path answers everything under it):
+# sends them to https://dy.tsou.me/resume/.
+main = "./worker/canonical.mjs"
 
 [observability]
 enabled = true
@@ -17,12 +21,23 @@ enabled = true
 persist = true
 head_sampling_rate = 1
 
+# Served at dy.tsou.me/resume/. Files stay at the root of the build output; Vite's base
+# is /resume/ to match. Paths in public/_headers use the full public path.
 [assets]
 directory = "./dist"
+base_path = "/resume"
 not_found_handling = "single-page-application"
 html_handling = "auto-trailing-slash"
 
-compatibility_flags = ["nodejs_compat"]
+# More specific than the dytsou/site front door's dy.tsou.me/*, so these requests come
+# straight to this Worker.
+[[routes]]
+pattern = "dy.tsou.me/resume"
+zone_name = "tsou.me"
+
+[[routes]]
+pattern = "dy.tsou.me/resume/*"
+zone_name = "tsou.me"
 
 [[routes]]
 pattern = "resume.tsou.me"
