@@ -1,6 +1,6 @@
 {
   "name": "@dytsou/resume-converter",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "type": "module",
   "packageManager": "pnpm@12.20.0",
   "scripts": {
