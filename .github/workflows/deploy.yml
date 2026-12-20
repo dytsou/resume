@@ -35,16 +35,16 @@ jobs:
 
       - name: Verify build output
         run: |
-          test -f dist/client/index.html
-          test -f dist/resume/wrangler.json
-          # Served at dy.tsou.me/resume/ (assets.base_path), so asset URLs carry the prefix.
-          grep -q '/resume/assets/' dist/client/index.html
+          test -f .cloudflare/output/v1/workers/default/assets/index.html
+          test -f .cloudflare/output/v1/workers/default/worker.config.json
+          # Served at dy.tsou.me/resume/ (assets.basePath), so asset URLs carry the prefix.
+          grep -q '/resume/assets/' .cloudflare/output/v1/workers/default/assets/index.html
 
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: dist
-          path: dist
+          name: build-output
+          path: .cloudflare/output
           include-hidden-files: true
           retention-days: 1
           if-no-files-found: error
@@ -92,8 +92,8 @@ jobs:
         if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: dist
-          path: ${{ runner.temp }}/dist
+          name: build-output
+          path: ${{ runner.temp }}/build-output
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
@@ -101,18 +101,18 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: dist
-          path: ${{ runner.temp }}/dist
+          name: build-output
+          path: ${{ runner.temp }}/build-output
 
       - name: Verify build output
-        run: test -f "$RUNNER_TEMP/dist/client/index.html"
+        run: test -f "$RUNNER_TEMP/build-output/v1/workers/default/assets/index.html"
 
       # wrangler.toml defines the Worker (worker/canonical.mjs), assets
       # (base_path /resume) and the routes dy.tsou.me/resume and
       # dy.tsou.me/resume/*, which take precedence over the dytsou/site front
       # door's dy.tsou.me/*. --assets points at the built static files.
       - name: Deploy Worker
-        run: pnpm exec wrangler deploy --config wrangler.toml --assets "$RUNNER_TEMP/dist/client"
+        run: pnpm exec wrangler deploy --config wrangler.toml --assets "$RUNNER_TEMP/build-output/v1/workers/default/assets"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

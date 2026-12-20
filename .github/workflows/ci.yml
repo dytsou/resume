@@ -183,23 +183,23 @@ jobs:
             if (!resume.pdfPath) throw new Error('missing pdfPath');
             console.log('certified-convert: ok', resume.converter ?? '');
           "
-          test -f dist/client/converted-docs/resume.pdf
+          test -f .cloudflare/output/v1/workers/default/assets/converted-docs/resume.pdf
 
       - name: Verify build output
         if: github.ref == 'refs/heads/main'
         run: |
-          # Static files in dist/client, the Worker and its deploy config in dist/resume.
-          test -f dist/client/index.html
-          test -f dist/resume/wrangler.json
-          # Served at dy.tsou.me/resume/ (assets.base_path), so asset URLs carry the prefix.
-          grep -q '/resume/assets/' dist/client/index.html
+          # Build Output Specification: static files in the worker's assets dir, its deploy config beside them.
+          test -f .cloudflare/output/v1/workers/default/assets/index.html
+          test -f .cloudflare/output/v1/workers/default/worker.config.json
+          # Served at dy.tsou.me/resume/ (assets.basePath), so asset URLs carry the prefix.
+          grep -q '/resume/assets/' .cloudflare/output/v1/workers/default/assets/index.html
 
       - name: Upload build artifact
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: dist
-          path: dist
+          name: build-output
+          path: .cloudflare/output
           include-hidden-files: true
           retention-days: 1
           if-no-files-found: error
