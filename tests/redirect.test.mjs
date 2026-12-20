@@ -2,31 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/redirect.mjs';
 
+// Example values only: the tests should not depend on the production domain.
 const env = {
   BASE_PATH: '/resume',
-  CANONICAL_ORIGIN: 'https://dy.tsou.me',
-  CANONICAL_HOST_SUFFIX: 'tsou.me',
+  CANONICAL_ORIGIN: 'https://canonical.example',
+  CANONICAL_HOST_SUFFIX: 'example.test',
 };
 
-test('production host redirects paths outside the base path to the canonical origin', async () => {
-  const res = await worker.fetch(new Request('https://resume.tsou.me/about?x=1'), env);
-  assert.equal(res.status, 308);
-  assert.equal(res.headers.get('location'), 'https://dy.tsou.me/resume/about?x=1');
-});
+const cases = [
+  ['production host redirects paths outside the base path', 'https://site.example.test/about?x=1', 308, 'https://canonical.example/resume/about?x=1'],
+  ['production root redirects to the canonical index', 'https://site.example.test/', 308, 'https://canonical.example/resume/'],
+  ['other hosts keep their own origin', 'http://localhost:8000/about', 308, 'http://localhost:8000/resume/about'],
+  ['unmatched paths under the base path are 404, not redirected', 'https://site.example.test/resume/missing', 404, null],
+];
 
-test('production root redirects to the canonical index', async () => {
-  const res = await worker.fetch(new Request('https://resume.tsou.me/'), env);
-  assert.equal(res.status, 308);
-  assert.equal(res.headers.get('location'), 'https://dy.tsou.me/resume/');
-});
-
-test('other hosts keep their own origin', async () => {
-  const res = await worker.fetch(new Request('http://localhost:8000/about'), env);
-  assert.equal(res.status, 308);
-  assert.equal(res.headers.get('location'), 'http://localhost:8000/resume/about');
-});
-
-test('unmatched paths under the base path are 404, not redirected', async () => {
-  const res = await worker.fetch(new Request('https://resume.tsou.me/resume/missing'), env);
-  assert.equal(res.status, 404);
-});
+for (const [name, url, status, location] of cases) {
+  test(name, async () => {
+    const res = await worker.fetch(new Request(url), env);
+    assert.equal(res.status, status);
+    assert.equal(res.headers.get('location'), location);
+  });
+}

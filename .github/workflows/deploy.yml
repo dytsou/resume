@@ -37,7 +37,7 @@ jobs:
         run: |
           test -f .cloudflare/output/v1/workers/default/assets/index.html
           test -f .cloudflare/output/v1/workers/default/worker.config.json
-          # Served at dy.tsou.me/resume/ (assets.basePath), so asset URLs carry the prefix.
+          # Served under BASE_PATH (assets.basePath), so asset URLs carry the prefix.
           grep -q '/resume/assets/' .cloudflare/output/v1/workers/default/assets/index.html
 
       - name: Upload build artifact
@@ -119,37 +119,38 @@ jobs:
           cp -R "$RUNNER_TEMP/build-output/v1/workers/default/assets" .cloudflare/output/v1/workers/default/assets
 
       # cloudflare.config.ts defines the Worker (worker/redirect.mjs), assets
-      # (basePath /resume) and the routes dy.tsou.me/resume and
-      # dy.tsou.me/resume/*, which take precedence over the dytsou/site front
-      # door's dy.tsou.me/*.
+      # (basePath) and the routes, which take precedence over the front
+      # door's catch-all route for the same host.
       - name: Deploy Worker
         run: pnpm exec cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Enable Markdown for Agents on dy.tsou.me
+      - name: Enable Markdown for Agents
         # Cloudflare's native "Markdown for Agents" (content_converter) lets
-        # agents request https://dy.tsou.me/resume/ as text/markdown via Accept
-        # negotiation with zero application code.
+        # agents request the /resume/ page as text/markdown via Accept
+        # negotiation with zero application code. The zone name comes from
+        # MARKDOWN_ZONE_NAME in cloudflare.config.ts.
         # https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         continue-on-error: true
         run: |
           set -euo pipefail
+          ZONE_NAME="$(node --input-type=module -e "import { MARKDOWN_ZONE_NAME } from './cloudflare.config.ts'; console.log(MARKDOWN_ZONE_NAME)")"
           # Fetch to a file and verify before parsing; never pipe a remote
           # payload straight into an interpreter.
           curl -s -f -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/zones?name=dy.tsou.me" -o zones.json
+            "https://api.cloudflare.com/client/v4/zones?name=${ZONE_NAME}" -o zones.json
           if [ "$(jq -r '.success' zones.json)" != "true" ]; then
-            echo "::warning::Cloudflare API error resolving dy.tsou.me; skipping Markdown for Agents enablement."
+            echo "::warning::Cloudflare API error resolving ${ZONE_NAME}; skipping Markdown for Agents enablement."
             jq -r '.errors' zones.json || true
             exit 0
           fi
           ZONE_ID="$(jq -r '.result[0].id // empty' zones.json)"
           if [ -z "${ZONE_ID}" ]; then
-            echo "::warning::Could not resolve dy.tsou.me zone id; skipping Markdown for Agents enablement."
+            echo "::warning::Could not resolve ${ZONE_NAME} zone id; skipping Markdown for Agents enablement."
             exit 0
           fi
           curl -s -f -X PATCH \
