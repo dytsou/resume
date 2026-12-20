@@ -1,5 +1,4 @@
-// Read by the Cloudflare Vite plugin (v2), which no longer reads wrangler.toml.
-// shortcut: wrangler.toml duplicates these values because wrangler cannot read the v2 build output yet; delete wrangler.toml once deploy uses `cf deploy --prebuilt`.
+// Worker settings for the Cloudflare Vite plugin (build output) and `cf deploy --prebuilt`.
 export default {
   worker: {
     name: 'resume',

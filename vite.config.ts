@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { createStaticIndex } from './scripts/shared/static-index.mjs';
 
-// Served at dy.tsou.me/resume/ (assets.base_path in wrangler.toml), in dev too.
+// Served at dy.tsou.me/resume/ (assets.basePath in cloudflare.config.ts), in dev too.
 const deployBase = process.env.BASE_PATH ?? '/resume/';
 
 // https://vitejs.dev/config/

@@ -107,12 +107,23 @@ jobs:
       - name: Verify build output
         run: test -f "$RUNNER_TEMP/build-output/v1/workers/default/assets/index.html"
 
-      # wrangler.toml defines the Worker (worker/canonical.mjs), assets
-      # (base_path /resume) and the routes dy.tsou.me/resume and
+      # The Worker bundle and its config are built from this checkout. The
+      # static files come from the CI artifact, because public/ (converted
+      # docs) is not in the checkout.
+      - name: Build the Worker from this checkout
+        run: pnpm exec vite build
+
+      - name: Use the CI build's static files
+        run: |
+          rm -rf .cloudflare/output/v1/workers/default/assets
+          cp -R "$RUNNER_TEMP/build-output/v1/workers/default/assets" .cloudflare/output/v1/workers/default/assets
+
+      # cloudflare.config.ts defines the Worker (worker/canonical.mjs), assets
+      # (basePath /resume) and the routes dy.tsou.me/resume and
       # dy.tsou.me/resume/*, which take precedence over the dytsou/site front
-      # door's dy.tsou.me/*. --assets points at the built static files.
+      # door's dy.tsou.me/*.
       - name: Deploy Worker
-        run: pnpm exec wrangler deploy --config wrangler.toml --assets "$RUNNER_TEMP/build-output/v1/workers/default/assets"
+        run: pnpm exec cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

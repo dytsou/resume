@@ -62,7 +62,7 @@ Generated HTML (and certified PDF) files are written to `public/converted-docs/`
 
 ## Configuration
 
-The site is served at `/resume/` everywhere, including `pnpm run dev`. `wrangler.toml` sets `assets.base_path = "/resume"`, so the build output keeps its files at the root while Workers Static Assets serves them under the prefix; Vite's `base` (overridable with `BASE_PATH`) matches it. Paths in `public/_headers` use the full public path, including `/resume`.
+The site is served at `/resume/` everywhere, including `pnpm run dev`. `cloudflare.config.ts` sets `assets.basePath: '/resume'`, so the build output keeps its files at the root while Workers Static Assets serves them under the prefix; Vite's `base` (overridable with `BASE_PATH`) matches it. Paths in `public/_headers` use the full public path, including `/resume`.
 
 When `public/converted-docs/resume.pdf` exists after convert, the download button links to that file under the site base path.
 
@@ -87,7 +87,7 @@ When `public/converted-docs/resume.pdf` exists after convert, the download butto
 
 `.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `.cloudflare/output/v1/workers/default/assets/index.html` and `worker.config.json` (the Cloudflare Vite plugin's Build Output Specification), and checks the `/resume/` asset prefix.
 
-`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It runs `wrangler deploy --config wrangler.toml --assets <artifact>/v1/workers/default/assets`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
+`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It builds the Worker with `vite build`, replaces the static files with the artifact's `v1/workers/default/assets`, and runs `cf deploy --prebuilt`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
 
 The configured deployment URLs are:
 
@@ -120,7 +120,7 @@ resume/
 ├── tests/                         # Node.js unit tests
 ├── vite.config.ts                 # Vite and deployment path configuration
 ├── worker/canonical.mjs           # Redirects requests outside /resume to the canonical URL
-└── wrangler.toml                  # Cloudflare Worker, assets and routes
+└── cloudflare.config.ts           # Cloudflare Worker, assets and routes
 ```
 
 ## Technologies
