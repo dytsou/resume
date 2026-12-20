@@ -13,12 +13,12 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "check": "biome check .",
-    "preview": "pnpm run build && wrangler dev",
+    "preview": "pnpm run build && wrangler dev --assets .cloudflare/output/v1/workers/default/assets",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "release": "pnpm run convert && pnpm run build && pnpm run publish",
     "publish:npmjs": "pnpm publish --access public --registry https://registry.npmjs.org",
     "prepare": "command -v husky >/dev/null 2>&1 && husky || true",
-    "deploy": "pnpm run build && wrangler deploy"
+    "deploy": "pnpm run build && wrangler deploy --assets .cloudflare/output/v1/workers/default/assets"
   },
   "dependencies": {
     "@unified-latex/unified-latex-to-hast": "^1.8.4",

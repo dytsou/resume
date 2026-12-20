@@ -85,9 +85,9 @@ When `public/converted-docs/resume.pdf` exists after convert, the download butto
 
 ## CI and Deployment
 
-`.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `dist/client/index.html` and `dist/resume/wrangler.json`, and checks the `/resume/` asset prefix.
+`.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `.cloudflare/output/v1/workers/default/assets/index.html` and `worker.config.json` (the Cloudflare Vite plugin's Build Output Specification), and checks the `/resume/` asset prefix.
 
-`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It runs `wrangler deploy --config wrangler.toml --assets <artifact>/client`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
+`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It runs `wrangler deploy --config wrangler.toml --assets <artifact>/v1/workers/default/assets`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/canonical.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
 
 The configured deployment URLs are:
 
