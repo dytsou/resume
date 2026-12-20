@@ -1,7 +1,7 @@
 const CANONICAL_ORIGIN = 'https://dy.tsou.me';
 const BASE_PATH = '/resume';
 
-/* Assets answer every request under BASE_PATH (assets.base_path in wrangler.toml), so only
+/* Assets answer every request under BASE_PATH (assets.basePath in cloudflare.config.ts), so only
    requests without the prefix reach this Worker, e.g. https://resume.tsou.me/. Send them to
    the canonical URL; on other hosts (local dev) stay on the same origin. */
 export default {
