@@ -118,7 +118,7 @@ jobs:
           rm -rf .cloudflare/output/v1/workers/default/assets
           cp -R "$RUNNER_TEMP/build-output/v1/workers/default/assets" .cloudflare/output/v1/workers/default/assets
 
-      # cloudflare.config.ts defines the Worker (worker/canonical.mjs), assets
+      # cloudflare.config.ts defines the Worker (worker/redirect.mjs), assets
       # (basePath /resume) and the routes dy.tsou.me/resume and
       # dy.tsou.me/resume/*, which take precedence over the dytsou/site front
       # door's dy.tsou.me/*.

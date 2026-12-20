@@ -1,11 +1,22 @@
 // Worker settings for the Cloudflare Vite plugin (build output) and `cf deploy --prebuilt`.
+// The public path and origin are defined only here: the Worker reads them from bindings,
+// and vite.config.ts imports BASE_PATH, so nothing else should hardcode them.
+export const BASE_PATH = '/resume';
+export const CANONICAL_ORIGIN = 'https://dy.tsou.me';
+export const CANONICAL_HOST_SUFFIX = 'tsou.me';
+
 export default {
   worker: {
     name: 'resume',
     compatibilityDate: '2026-06-25',
     compatibilityFlags: ['nodejs_compat'],
-    // Only runs for requests outside /resume (assets.basePath answers everything under it).
-    entrypoint: './worker/canonical.mjs',
+    // Only runs for requests outside BASE_PATH (assets answer everything under it).
+    entrypoint: './worker/redirect.mjs',
+    env: {
+      BASE_PATH: { type: 'text', value: BASE_PATH },
+      CANONICAL_ORIGIN: { type: 'text', value: CANONICAL_ORIGIN },
+      CANONICAL_HOST_SUFFIX: { type: 'text', value: CANONICAL_HOST_SUFFIX },
+    },
     observability: {
       enabled: true,
       headSamplingRate: 1,
@@ -17,9 +28,9 @@ export default {
       },
       traces: { enabled: true, headSamplingRate: 1, persist: true },
     },
-    // Served at dy.tsou.me/resume/. Files stay at the root of the build output; Vite's base is /resume/.
+    // Served at dy.tsou.me/resume/. Files stay at the root of the build output; Vite's base is BASE_PATH + '/'.
     assets: {
-      basePath: '/resume',
+      basePath: BASE_PATH,
       htmlHandling: 'auto-trailing-slash',
       notFoundHandling: 'single-page-application',
     },
