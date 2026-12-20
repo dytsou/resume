@@ -157,3 +157,19 @@ body {
     height: 20px;
   }
 }
+
+/* Reduced motion: no lift/scale or spinning; colour changes apply instantly */
+@media (prefers-reduced-motion: reduce) {
+  .download-resume-button {
+    transition: none;
+  }
+
+  .download-resume-button:hover:not(:disabled),
+  .download-resume-button:active:not(:disabled) {
+    transform: none;
+  }
+
+  .button-spinner svg {
+    animation: none;
+  }
+}
