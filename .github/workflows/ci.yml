@@ -191,7 +191,7 @@ jobs:
           # Build Output Specification: static files in the worker's assets dir, its deploy config beside them.
           test -f .cloudflare/output/v1/workers/default/assets/index.html
           test -f .cloudflare/output/v1/workers/default/worker.config.json
-          # Served at dy.tsou.me/resume/ (assets.basePath), so asset URLs carry the prefix.
+          # Served under BASE_PATH (assets.basePath), so asset URLs carry the prefix.
           grep -q '/resume/assets/' .cloudflare/output/v1/workers/default/assets/index.html
 
       - name: Upload build artifact

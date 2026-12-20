@@ -4,6 +4,8 @@
 export const BASE_PATH = '/resume';
 export const CANONICAL_ORIGIN = 'https://dy.tsou.me';
 export const CANONICAL_HOST_SUFFIX = 'tsou.me';
+// Zone name the deploy workflow looks up to enable Cloudflare Markdown for Agents.
+export const MARKDOWN_ZONE_NAME = 'dy.tsou.me';
 
 export default {
   worker: {

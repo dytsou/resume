@@ -1,7 +1,7 @@
 /**
  * Resume HTML layout framework
  * -----------------------------
- * Visual contract matches production (https://dy.tsou.me/resume/).
+ * Visual contract matches production (the canonical URL in cloudflare.config.ts).
  * Semantic classes produced by the fuzzy LaTeX→HTML transformers.
  *
  * Primitives

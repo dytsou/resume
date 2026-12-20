@@ -4,7 +4,7 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import { createStaticIndex } from './scripts/shared/static-index.mjs';
 import { BASE_PATH } from './cloudflare.config.ts';
 
-// Served at dy.tsou.me/resume/ (BASE_PATH in cloudflare.config.ts), in dev too.
+// Served under BASE_PATH (cloudflare.config.ts), in dev too.
 const deployBase = process.env.BASE_PATH ?? `${BASE_PATH}/`;
 
 // https://vitejs.dev/config/
