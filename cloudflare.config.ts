@@ -13,7 +13,7 @@ export default {
     compatibilityDate: '2026-06-25',
     compatibilityFlags: ['nodejs_compat'],
     // Only runs for requests outside BASE_PATH (assets answer everything under it).
-    entrypoint: './worker/redirect.mjs',
+    entrypoint: './worker/redirect.ts',
     env: {
       BASE_PATH: { type: 'text', value: BASE_PATH },
       CANONICAL_ORIGIN: { type: 'text', value: CANONICAL_ORIGIN },

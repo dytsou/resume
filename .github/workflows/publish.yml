@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "package.json"
-      - "scripts/convert-latex.mjs"
+      - "scripts/convert-latex.mts"
       - "scripts/commands/**"
       - "scripts/modules/**"
       - "scripts/shared/**"
@@ -41,12 +41,15 @@ jobs:
       - name: Publish to npmjs
         id: npmjs
         uses: dytsou/release/npm-publish@2cd0db49a208aa8c039390cfc94f9ca8222ff86e # v1.4.1
+        with:
+          node-version: ">=26.15.1"
 
       - name: Publish to GitHub Packages
         id: ghpkg
         uses: dytsou/release/github-packages@28ca99cf5b84a1cca51ef18a5e7561f9466fe17f # v1.6.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          node-version: ">=26.15.1"
           # Skip reinstall when npmjs already installed deps in this job.
           install-deps:
             ${{ steps.npmjs.outputs.published == 'true' && 'false' || 'true' }}

@@ -1,0 +1,9 @@
+{
+  /* Emits JavaScript next to the sources for the published package */
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["scripts", "src"]
+}

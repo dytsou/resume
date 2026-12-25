@@ -9,7 +9,7 @@ on:
     branches: [main]
     paths:
       - "LICENSE"
-      - "scripts/modules/html/template.mjs"
+      - "scripts/modules/html/template.mts"
 
 permissions:
   contents: write

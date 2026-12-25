@@ -102,7 +102,7 @@ jobs:
           rm -rf .cloudflare/output/v1/workers/default/assets
           cp -R "$RUNNER_TEMP/build-output/v1/workers/default/assets" .cloudflare/output/v1/workers/default/assets
 
-      # cloudflare.config.ts defines the Worker (worker/redirect.mjs), assets
+      # cloudflare.config.ts defines the Worker (worker/redirect.ts), assets
       # (basePath) and the routes, which take precedence over the front
       # door's catch-all route for the same host.
       - name: Deploy Worker
