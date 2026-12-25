@@ -64,6 +64,8 @@ Generated HTML (and certified PDF) files are written to `public/converted-docs/`
 
 The site is served at `/resume/` everywhere, including `pnpm run dev`. The public path (`BASE_PATH`) and canonical origin are defined only in `cloudflare.config.ts`; the Worker receives them as bindings, and `vite.config.ts` imports `BASE_PATH`. `assets.basePath` uses it too, so the build output keeps its files at the root while Workers Static Assets serves them under the prefix. Vite's `base` (overridable with the `BASE_PATH` env var) matches it. Paths in `public/_headers` use the full public path, including `/resume`.
 
+The site title, description and footer details are in `SITE` in `scripts/shared/config.mjs`.
+
 When `public/converted-docs/resume.pdf` exists after convert, the download button links to that file under the site base path.
 
 ## Commands

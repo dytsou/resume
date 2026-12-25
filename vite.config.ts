@@ -1,8 +1,12 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { createStaticIndex } from './scripts/shared/static-index.mjs';
-import { BASE_PATH } from './cloudflare.config.ts';
+import { SITE } from './scripts/shared/config.mjs';
+import {
+  createStaticIndex,
+  fillSiteMeta,
+} from './scripts/shared/static-index.mjs';
+import { BASE_PATH, CANONICAL_ORIGIN } from './cloudflare.config.ts';
 
 // Served under BASE_PATH (cloudflare.config.ts), in dev too.
 const deployBase = process.env.BASE_PATH ?? `${BASE_PATH}/`;
@@ -21,7 +25,9 @@ export default defineConfig({
         const pdfHref = existsSync(resumePdfPath)
           ? `${deployBase}converted-docs/resume.pdf`.replace(/\/{2,}/g, '/')
           : '';
-        return createStaticIndex(html, source, pdfHref);
+        const url = `${CANONICAL_ORIGIN}${BASE_PATH}/`;
+        const template = fillSiteMeta(html, { ...SITE, url });
+        return createStaticIndex(template, source, pdfHref);
       },
     },
     cloudflare(),

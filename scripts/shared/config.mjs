@@ -8,6 +8,15 @@ export const CONFIG = {
   manifestFile: './public/documents-manifest.json',
 };
 
+/** Public identity shown on the site. */
+export const SITE = {
+  title: 'Dong-You Tsou — Resume',
+  description:
+    'Resume of Dong-You Tsou, including software engineering experience at LINE Taiwan Limited, research at NYCU labs, and selected projects.',
+  copyrightHolder: 'Tsou, Dong-You',
+  repositoryUrl: 'https://github.com/dytsou/resume',
+};
+
 export const ICON_MAP = {
   faLinkedin: 'fab fa-linkedin',
   faGithub: 'fab fa-github',

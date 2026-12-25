@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { getStyles } from '../scripts/modules/html/template.mjs';
-import { createStaticIndex } from '../scripts/shared/static-index.mjs';
+import { createStaticIndex, fillSiteMeta } from '../scripts/shared/static-index.mjs';
 
 test('injects generated resume content and styles into the static page', () => {
   const result = createStaticIndex(
@@ -59,4 +59,14 @@ test('preserves script assets with attributes on the closing tag', () => {
   );
 
   assert.match(result, /<script src="\/mathjax\.js"><\/script >/);
+});
+
+test('fills site placeholders and escapes them for attributes', () => {
+  const template = '<title>{{title}}</title><meta content="{{description}}">';
+
+  assert.equal(
+    fillSiteMeta(template, { title: 'A & B', description: 'Says "hi"' }),
+    '<title>A &amp; B</title><meta content="Says &quot;hi&quot;">'
+  );
+  assert.throws(() => fillSiteMeta('{{unknown}}', {}));
 });

@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { SITE } from '../../shared/config.mjs';
+
 const stylesDir = join(import.meta.dirname, 'styles');
 
 /** Cascade order: later files override earlier ones. */
@@ -47,8 +49,8 @@ export function wrapInHtmlTemplate(content, metadata) {
 <body>
     <main class="resume-page">${content}</main>
     <div class="converter-footer">
-        Generated with <a href="https://github.com/dytsou/resume" target="_blank" rel="noopener">LaTeX to HTML Converter</a><br>
-        © ${currentYear} Tsou, Dong-You. Licensed under <a href="https://github.com/dytsou/resume/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        Generated with <a href="${SITE.repositoryUrl}" target="_blank" rel="noopener">LaTeX to HTML Converter</a><br>
+        © ${currentYear} ${SITE.copyrightHolder}. Licensed under <a href="${SITE.repositoryUrl}/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
     </div>
 </body>
 </html>`;

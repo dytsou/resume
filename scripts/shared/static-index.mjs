@@ -37,6 +37,10 @@ function injectThemeToggle(body) {
   );
 }
 
+function escapeAttribute(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+}
+
 const downloadIcon = `<span class="button-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>`;
 
 function renderDownloadButton(pdfHref) {
@@ -45,8 +49,19 @@ function renderDownloadButton(pdfHref) {
     return '';
   }
 
-  const escapedHref = href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  return `<div class="download-button-wrapper"><a class="download-resume-button" href="${escapedHref}" download="resume.pdf" aria-label="Download Resume">${downloadIcon}</a></div>`;
+  return `<div class="download-button-wrapper"><a class="download-resume-button" href="${escapeAttribute(href)}" download="resume.pdf" aria-label="Download Resume">${downloadIcon}</a></div>`;
+}
+
+/**
+ * Fills the {{name}} placeholders of index.html.
+ *
+ * @param {string} template
+ * @param {{ title: string, description: string, url: string }} meta
+ */
+export function fillSiteMeta(template, meta) {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, name) =>
+    escapeAttribute(meta[name]),
+  );
 }
 
 /**
