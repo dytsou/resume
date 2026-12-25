@@ -33,7 +33,7 @@ export function cleanText(text: string) {
  * Extracts URL and display text from LaTeX \href command
  */
 export function parseHrefCommand(hrefString: string) {
-  const match = hrefString.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
+  const match = /\\href\{([^}]+)\}\{([^}]+)\}/.exec(hrefString);
   if (!match) return null;
 
   // The text capture stops at the first "}", so \uline{...} is always unclosed here.

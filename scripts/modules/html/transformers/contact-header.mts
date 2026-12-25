@@ -14,7 +14,7 @@ function cleanTabular(tabular: string) {
 }
 
 function extractName(header: string) {
-  const match = header.match(/<span class="textsize-Huge">([\s\S]*?)<\/span>/);
+  const match = /<span class="textsize-Huge">([\s\S]*?)<\/span>/.exec(header);
   return match ? match[1].trim() : '';
 }
 
