@@ -46,7 +46,7 @@ jobs:
 
       - name: Publish to GitHub Packages
         id: ghpkg
-        uses: dytsou/release/github-packages@28ca99cf5b84a1cca51ef18a5e7561f9466fe17f # v1.6.0
+        uses: dytsou/release/github-packages@4f1ec0341aeec7f438eadc1f3ba1a9d15e111ee3 # v1.8.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           node-version: ">=26.15.1"
