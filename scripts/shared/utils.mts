@@ -9,7 +9,7 @@ export interface DocumentMetadata {
  */
 export function extractMetadata(latexContent: string): DocumentMetadata {
   const readField = (name: string) =>
-    latexContent.match(new RegExp(String.raw`\\${name}\{([^}]+)\}`))?.[1];
+    new RegExp(String.raw`\\${name}\{([^}]+)\}`).exec(latexContent)?.[1];
 
   return {
     title: readField('title') ?? 'Untitled Document',
