@@ -5,8 +5,7 @@ import { convertLatexToHtml } from '../scripts/modules/latex/converter.mjs';
 
 test('converts valid LaTeX input and returns metadata', () => {
   const result = convertLatexToHtml(
-    String.raw`\title{Resume}\author{Ada Lovelace}\date{2026}\begin{document}\maketitle\end{document}`,
-    'resume'
+    String.raw`\title{Resume}\author{Ada Lovelace}\date{2026}\begin{document}\maketitle\end{document}`
   );
 
   assert.equal(result.success, true);

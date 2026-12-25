@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { convertAll } from '../scripts/commands/convert-latex.mjs';
 import {
   canReuseCertifiedArtifacts,
-  convertAll,
   shouldPreserveCertifiedArtifacts,
-} from '../scripts/commands/convert-latex.mjs';
+} from '../scripts/modules/convert/manifest.mjs';
 import { hashSourceContent } from '../scripts/modules/latex/source-hash.mjs';
 
 const resumeBody = String.raw`\documentclass{article}
@@ -18,150 +18,86 @@ const resumeBody = String.raw`\documentclass{article}
 \date{2026}
 \begin{document}\maketitle\section{Experience}Hi\end{document}
 `;
+const sourceHash = hashSourceContent(resumeBody);
+const metadata = { title: 'Resume', author: 'Ada', date: '2026' };
+const texTools = { make4ht: '/tex/make4ht', latexmk: '/tex/latexmk', xelatex: '/tex/xelatex' };
+const noTools = { make4ht: null, latexmk: null, xelatex: null };
 
-function makeWorkspace() {
+function makeWorkspace(t) {
   const root = mkdtempSync(join(tmpdir(), 'dual-lane-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+
   const latexDir = join(root, 'latex');
   const outputDir = join(root, 'public', 'converted-docs');
   const manifestFile = join(root, 'public', 'documents-manifest.json');
   mkdirSync(latexDir, { recursive: true });
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(latexDir, 'resume.tex'), resumeBody);
-  return { root, latexDir, outputDir, manifestFile };
+  return { latexDir, outputDir, manifestFile };
 }
 
-test('TeX path writes HTML+PDF and manifest lane=certified with matching sourceHash', () => {
-  const { root, latexDir, outputDir, manifestFile } = makeWorkspace();
-  try {
-    const result = convertAll({
-      latexDir,
-      outputDir,
-      manifestFile,
-      tools: { texAvailable: true, make4ht: true, latexmk: true, xelatex: true },
-      compileCertified: ({ outputDir: out, basename }) => {
-        writeFileSync(
-          join(out, `${basename}.html`),
-          '<html><head><title>Resume</title></head><body><h1>Experience</h1></body></html>'
-        );
-        writeFileSync(join(out, `${basename}.pdf`), '%PDF-1.5\n%%EOF\n');
-        return {
-          success: true,
-          tool: 'make4ht',
-          htmlPath: join(out, `${basename}.html`),
-          pdfPath: join(out, `${basename}.pdf`),
-        };
-      },
-      convertFuzzy: () => ({
-        success: true,
-        html: '<html>fuzzy</html>',
-        metadata: { title: 'Resume', author: 'Ada', date: '2026' },
-        error: null,
-      }),
-    });
-    assert.equal(result.ok, true);
-    assert.equal(result.manifest[0].lane, 'certified');
-    assert.equal(result.manifest[0].sourceHash, hashSourceContent(resumeBody));
-    assert.ok(existsPdf(outputDir));
-    assert.match(
-      readFileSync(join(outputDir, 'resume.html'), 'utf8'),
-      /fuzzy/
-    );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+const renderAs = (html) => () => ({ success: true, html, metadata, error: null });
+const readHtml = (outputDir) => readFileSync(join(outputDir, 'resume.html'), 'utf8');
+
+function fakeCertifiedCompile({ outputDir, basename }) {
+  const pdfPath = join(outputDir, `${basename}.pdf`);
+  writeFileSync(pdfPath, '%PDF-1.5\n%%EOF\n');
+  return { success: true, tool: 'make4ht', htmlPath: null, pdfPath };
+}
+
+test('TeX path writes HTML+PDF and manifest lane=certified with matching sourceHash', (t) => {
+  const workspace = makeWorkspace(t);
+  const result = convertAll({
+    ...workspace,
+    tools: texTools,
+    compileCertified: fakeCertifiedCompile,
+    renderHtml: renderAs('<html>fuzzy</html>'),
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.manifest[0].lane, 'certified');
+  assert.equal(result.manifest[0].sourceHash, sourceHash);
+  assert.ok(existsSync(join(workspace.outputDir, 'resume.pdf')));
+  assert.match(readHtml(workspace.outputDir), /fuzzy/);
 });
 
-test('TeX-less with matching prebuilt certified artifacts skips fuzzy overwrite', () => {
-  const { root, latexDir, outputDir, manifestFile } = makeWorkspace();
-  const sourceHash = hashSourceContent(resumeBody);
-  writeFileSync(join(outputDir, 'resume.html'), '<html>certified</html>');
-  writeFileSync(join(outputDir, 'resume.pdf'), '%PDF-1.5\n%%EOF\n');
+test('TeX-less with matching prebuilt certified artifacts skips fuzzy overwrite', (t) => {
+  const workspace = makeWorkspace(t);
+  writeFileSync(join(workspace.outputDir, 'resume.html'), '<html>certified</html>');
+  writeFileSync(join(workspace.outputDir, 'resume.pdf'), '%PDF-1.5\n%%EOF\n');
   writeFileSync(
-    manifestFile,
-    JSON.stringify([
-      {
-        id: 'resume',
-        filename: 'resume.tex',
-        title: 'Resume',
-        author: 'Ada',
-        date: '2026',
-        htmlPath: 'converted-docs/resume.html',
-        pdfPath: 'converted-docs/resume.pdf',
-        lane: 'certified',
-        sourceHash,
-      },
-    ])
+    workspace.manifestFile,
+    JSON.stringify([{ id: 'resume', ...metadata, lane: 'certified', sourceHash }])
   );
-  let fuzzyCalls = 0;
-  try {
-    const result = convertAll({
-      latexDir,
-      outputDir,
-      manifestFile,
-      tools: { texAvailable: false, make4ht: false, latexmk: false, xelatex: false },
-      convertFuzzy: () => {
-        fuzzyCalls += 1;
-        return {
-          success: true,
-          html: '<html>fuzzy-overwrite</html>',
-          metadata: { title: 'Resume', author: 'Ada', date: '2026' },
-          error: null,
-        };
-      },
-    });
-    assert.equal(result.ok, true);
-    assert.equal(result.manifest[0].lane, 'certified');
-    assert.equal(fuzzyCalls, 0);
-    assert.equal(readFileSync(join(outputDir, 'resume.html'), 'utf8'), '<html>certified</html>');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  const renderHtml = t.mock.fn(renderAs('<html>fuzzy-overwrite</html>'));
+
+  const result = convertAll({ ...workspace, tools: noTools, renderHtml });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.manifest[0].lane, 'certified');
+  assert.equal(renderHtml.mock.callCount(), 0);
+  assert.equal(readHtml(workspace.outputDir), '<html>certified</html>');
 });
 
-test('TeX-less without matching prebuilts produces fuzzy HTML and does not invent certified lane', () => {
-  const { root, latexDir, outputDir, manifestFile } = makeWorkspace();
-  try {
-    const result = convertAll({
-      latexDir,
-      outputDir,
-      manifestFile,
-      tools: { texAvailable: false, make4ht: false, latexmk: false, xelatex: false },
-      convertFuzzy: () => ({
-        success: true,
-        html: '<html>fuzzy-only</html>',
-        metadata: { title: 'Resume', author: 'Ada', date: '2026' },
-        error: null,
-      }),
-    });
-    assert.equal(result.ok, true);
-    assert.equal(result.manifest[0].lane, 'fuzzy');
-    assert.equal(result.manifest[0].pdfPath, undefined);
-    assert.match(readFileSync(join(outputDir, 'resume.html'), 'utf8'), /fuzzy-only/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+test('TeX-less without matching prebuilts produces fuzzy HTML and does not invent certified lane', (t) => {
+  const workspace = makeWorkspace(t);
+  const result = convertAll({
+    ...workspace,
+    tools: noTools,
+    renderHtml: renderAs('<html>fuzzy-only</html>'),
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.manifest[0].lane, 'fuzzy');
+  assert.equal(result.manifest[0].pdfPath, undefined);
+  assert.match(readHtml(workspace.outputDir), /fuzzy-only/);
 });
 
-test('fuzzy run refuses to replace certified PDF when sourceHash still matches', () => {
-  const { root, outputDir } = makeWorkspace();
-  const sourceHash = hashSourceContent(resumeBody);
+test('fuzzy run refuses to replace certified PDF when sourceHash still matches', (t) => {
+  const { outputDir } = makeWorkspace(t);
   writeFileSync(join(outputDir, 'resume.pdf'), '%PDF-1.5\ncertified\n');
-  const prior = {
-    id: 'resume',
-    lane: 'certified',
-    sourceHash,
-  };
-  assert.equal(
-    shouldPreserveCertifiedArtifacts(outputDir, 'resume', sourceHash, prior),
-    true
-  );
-  assert.equal(
-    canReuseCertifiedArtifacts(outputDir, 'resume', sourceHash, prior),
-    false
-  );
-  rmSync(root, { recursive: true, force: true });
-});
+  const prior = { id: 'resume', lane: 'certified', sourceHash };
 
-function existsPdf(outputDir) {
-  return readFileSync(join(outputDir, 'resume.pdf')).length > 0;
-}
+  assert.equal(shouldPreserveCertifiedArtifacts(outputDir, 'resume', sourceHash, prior), true);
+  assert.equal(canReuseCertifiedArtifacts(outputDir, 'resume', sourceHash, prior), false);
+});

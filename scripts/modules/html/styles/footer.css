@@ -1,0 +1,14 @@
+.converter-footer {
+  width: 100%;
+  max-width: 210mm;
+  margin: 1.25rem auto 1.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-family: "Source Sans Pro", system-ui, sans-serif;
+  color: var(--text-subtle);
+}
+.converter-footer a {
+  color: var(--text-subtle);
+  text-decoration: underline;
+}

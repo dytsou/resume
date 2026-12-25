@@ -2,13 +2,26 @@
  * HTML template — wraps converted resume body with the resume framework CSS.
  */
 
-import { getResumeFrameworkCss } from './resume-framework.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const stylesDir = join(import.meta.dirname, 'styles');
+
+/** Cascade order: later files override earlier ones. */
+const STYLE_FILES = [
+  'tokens.css',
+  'base.css',
+  'contact.css',
+  'entries.css',
+  'footer.css',
+  'responsive.css',
+];
 
 /**
  * Returns the CSS styles for the HTML document (resume layout framework).
  */
 export function getStyles() {
-  return getResumeFrameworkCss();
+  return STYLE_FILES.map((file) => readFileSync(join(stylesDir, file), 'utf8')).join('');
 }
 
 /**

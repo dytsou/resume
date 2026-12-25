@@ -27,19 +27,26 @@ const themeToggle = `<div class="theme-control">
         </div>`;
 
 function injectThemeToggle(body) {
-  const footerPattern =
-    /(<div\b[^>]*class=["'][^"']*\bconverter-footer\b[^"']*["'][^>]*>)([\s\S]*?)(<\/div>)/i;
-  const footerMatch = footerPattern.exec(body);
-
-  if (!footerMatch || body.includes('class="theme-toggle"')) {
+  if (body.includes('class="theme-toggle"')) {
     return body;
   }
 
   return body.replace(
-    footerPattern,
-    (_, openingTag, footerContent, closingTag) =>
-      `${openingTag}\n        ${themeToggle}${footerContent}${closingTag}`,
+    /<div\b[^>]*class=["'][^"']*\bconverter-footer\b[^"']*["'][^>]*>/i,
+    (footerTag) => `${footerTag}\n        ${themeToggle}`,
   );
+}
+
+const downloadIcon = `<span class="button-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>`;
+
+function renderDownloadButton(pdfHref) {
+  const href = pdfHref.trim();
+  if (!href) {
+    return '';
+  }
+
+  const escapedHref = href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  return `<div class="download-button-wrapper"><a class="download-resume-button" href="${escapedHref}" download="resume.pdf" aria-label="Download Resume">${downloadIcon}</a></div>`;
 }
 
 /**
@@ -52,17 +59,10 @@ function injectThemeToggle(body) {
  */
 export function createStaticIndex(template, resumeHtml, pdfHref = '') {
   const body = injectThemeToggle(extractSection(resumeHtml, 'body'));
-  const assets = extractHeadAssets(resumeHtml);
-  const styles = extractStyles(resumeHtml);
-  const href = pdfHref.trim();
-  const downloadIcon = `<span class="button-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>`;
-  const downloadButton = href
-    ? `<div class="download-button-wrapper"><a class="download-resume-button" href="${href.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" download="resume.pdf" aria-label="Download Resume">${downloadIcon}</a></div>`
-    : '';
 
   return template
-    .replace('<!-- RESUME_ASSETS -->', assets)
-    .replace('<!-- RESUME_STYLES -->', styles)
+    .replace('<!-- RESUME_ASSETS -->', extractHeadAssets(resumeHtml))
+    .replace('<!-- RESUME_STYLES -->', extractStyles(resumeHtml))
     .replace('<!-- RESUME_CONTENT -->', body)
-    .replace('<!-- DOWNLOAD_BUTTON -->', downloadButton);
+    .replace('<!-- DOWNLOAD_BUTTON -->', renderDownloadButton(pdfHref));
 }

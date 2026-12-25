@@ -1,0 +1,78 @@
+@media (max-width: 768px) {
+  .resume-page {
+    border: 0;
+    box-shadow: none;
+    padding: 2rem 1rem 1rem;
+  }
+  h2 {
+    font-size: 1.25em;
+    margin-top: 1em;
+  }
+  .contact-name {
+    font-size: 1.5rem;
+  }
+  .contact-links {
+    font-size: 0.9rem;
+    gap: 0.4rem;
+  }
+  .trio {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+  }
+  .trio-title {
+    white-space: normal;
+  }
+  .trio-tech {
+    position: static;
+    transform: none;
+    justify-self: start;
+    white-space: normal;
+  }
+  .trio-link {
+    justify-self: start;
+    white-space: normal;
+  }
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .row .left,
+  .row .right {
+    white-space: normal;
+  }
+  .row .right {
+    text-align: left;
+  }
+  .skill-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .skill-label {
+    margin-bottom: 0.25rem;
+  }
+  .contact-right {
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0.75rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+  h2 {
+    font-size: 1.1em;
+  }
+  .contact-name {
+    font-size: 1.25rem;
+  }
+  .contact-links {
+    font-size: 0.85rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

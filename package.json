@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "pnpm run convert && vite build",
     "convert": "pnpm run convert:latex",
-    "convert:latex": "node scripts/modules/latex/convert.mjs",
+    "convert:latex": "node scripts/convert-latex.mjs",
     "lint": "biome lint .",
     "test": "node --test",
     "format": "biome format --write .",
@@ -24,11 +24,6 @@
     "@unified-latex/unified-latex-to-hast": "^1.8.4",
     "@unified-latex/unified-latex-util-parse": "^1.8.4",
     "hast-util-to-html": "^9.0.7",
-    "mathjax-full": "^3.2.2",
-    "rehype-parse": "^9.0.1",
-    "rehype-remark": "^10.0.1",
-    "rehype-stringify": "^10.0.1",
-    "remark-stringify": "^11.0.0",
     "unified": "^11.0.5"
   },
   "devDependencies": {

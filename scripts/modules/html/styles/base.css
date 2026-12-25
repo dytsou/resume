@@ -1,0 +1,127 @@
+html,
+body {
+  background: var(--page-bg);
+  margin: 0;
+  padding: 0;
+}
+.resume-page {
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 2.5rem 1.7rem 1.7rem;
+  font-family:
+    "Source Sans Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+    sans-serif;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  background: var(--surface-bg);
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+* {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  font-weight: bold;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+  text-align: center;
+}
+h2 {
+  font-size: 1rem;
+  line-height: 1.2;
+  font-variant: small-caps;
+  font-family: "Public Sans", "Source Sans Pro", system-ui, sans-serif;
+  color: var(--heading);
+  border-bottom: 1px solid var(--heading-border);
+  padding-bottom: 0.2rem;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+h3 {
+  font-size: 1.2em;
+}
+.author {
+  text-align: center;
+  font-style: italic;
+  margin: 1em 0;
+}
+.date {
+  text-align: center;
+  margin-bottom: 2em;
+}
+.title {
+  margin: 0;
+}
+p {
+  margin: 0.2rem 0;
+  text-align: left;
+}
+.theorem,
+.lemma,
+.proposition,
+.corollary {
+  font-style: italic;
+  margin: 1em 0;
+  padding: 0.5em;
+  border-left: 3px solid var(--accent-border);
+}
+.proof {
+  margin: 1em 0 1em 2em;
+}
+code,
+pre {
+  font-family: "Courier New", monospace;
+  background: var(--code-bg);
+  padding: 0.2em 0.4em;
+}
+pre {
+  padding: 1em;
+  overflow-x: auto;
+}
+.equation {
+  margin: 1em 0;
+  overflow-x: auto;
+}
+a {
+  color: var(--link);
+  text-decoration: none;
+  cursor: pointer;
+}
+a:hover,
+a:visited {
+  color: var(--link);
+}
+:root[data-theme="dark"] a,
+:root[data-theme="dark"] a:hover,
+:root[data-theme="dark"] a:visited {
+  color: var(--text-primary);
+}
+/* Keep linked resume titles aligned with the surrounding title text. */
+.row .left > a,
+.trio-title > a {
+  color: var(--text-primary);
+}
+.resume-items {
+  margin: 0.2rem 0 0.4rem 1rem;
+  padding-left: 0.5rem;
+}
+.resume-items li {
+  margin: 0.1rem 0;
+  padding-left: 0.05rem;
+}
+.resume-heading-list {
+  margin: 0.15rem 0 0.35rem 0.95rem;
+}

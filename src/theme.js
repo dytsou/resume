@@ -32,15 +32,11 @@ export function getBrowserStorage(globalObject = globalThis) {
 }
 
 export function getThemeFromRoot(root) {
-  return normalizeTheme(root?.getAttribute(THEME_ATTRIBUTE));
+  return normalizeTheme(root.getAttribute(THEME_ATTRIBUTE));
 }
 
 export function applyTheme(root, theme) {
   const nextTheme = normalizeTheme(theme);
-
-  if (!root) {
-    return nextTheme;
-  }
 
   if (nextTheme === THEMES.DARK) {
     root.setAttribute(THEME_ATTRIBUTE, THEMES.DARK);
