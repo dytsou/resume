@@ -9,34 +9,25 @@
  */
 export function parseLatexMacro(content, macroName, argCount) {
   const matches = [];
-  const regex = new RegExp(`\\\\${macroName}\\{`, 'g');
-  let match;
 
-  while ((match = regex.exec(content)) !== null) {
-    const startPos = match.index;
-    let pos = match.index + match[0].length - 1;
+  for (const match of content.matchAll(
+    new RegExp(String.raw`\\${macroName}\{`, 'g')
+  )) {
     const args = [];
+    let openingBrace = match.index + match[0].length - 1;
+    let end = openingBrace;
 
-    for (let parsedArgs = 0; parsedArgs < argCount; parsedArgs++) {
-      const argument = readBraceArgument(content, pos);
-      if (!argument) {
-        break;
-      }
+    while (openingBrace !== -1 && args.length < argCount) {
+      const argument = readBraceArgument(content, openingBrace);
+      if (!argument) break;
 
       args.push(argument.value);
-      pos = argument.end;
-
-      if (parsedArgs < argCount - 1) {
-        pos = findNextArgumentStart(content, pos);
-        if (pos === -1) {
-          break;
-        }
-      }
+      end = argument.end;
+      openingBrace = findNextArgumentStart(content, end);
     }
 
-    if (args.length >= argCount) {
-      const fullMatch = content.substring(startPos, pos + 1);
-      matches.push([fullMatch, ...args]);
+    if (args.length === argCount) {
+      matches.push([content.slice(match.index, end + 1), ...args]);
     }
   }
 
@@ -44,62 +35,30 @@ export function parseLatexMacro(content, macroName, argCount) {
 }
 
 function readBraceArgument(content, openingBrace) {
-  let braceCount = 1;
-  let currentArg = '';
+  let depth = 0;
 
-  for (let pos = openingBrace + 1; pos < content.length; pos++) {
-    const char = content[pos];
-
-    if (char === '{') {
-      braceCount++;
-      currentArg += char;
-    } else if (char === '}') {
-      braceCount--;
-      if (braceCount === 0) {
-        return { value: currentArg.trim(), end: pos };
+  for (let pos = openingBrace; pos < content.length; pos++) {
+    if (content[pos] === '{') {
+      depth++;
+    } else if (content[pos] === '}') {
+      depth--;
+      if (depth === 0) {
+        return { value: content.slice(openingBrace + 1, pos).trim(), end: pos };
       }
-      currentArg += char;
-    } else {
-      currentArg += char;
     }
   }
 
   return null;
 }
 
+/**
+ * Finds the "{" of the next argument, skipping % comments.
+ * A letter or a backslash first means the macro has no further arguments.
+ */
 function findNextArgumentStart(content, closingBrace) {
-  for (let pos = closingBrace + 1; pos < content.length; pos++) {
-    const char = content[pos];
-
-    if (isWhitespace(char)) {
-      continue;
-    }
-
-    if (char === '%') {
-      while (pos < content.length && !isLineBreak(content[pos])) {
-        pos++;
-      }
-      continue;
-    }
-
-    if (char === '{') {
-      return pos;
-    }
-
-    if (/[a-zA-Z\\]/.test(char)) {
-      return -1;
-    }
-  }
-
-  return -1;
-}
-
-function isWhitespace(char) {
-  return char === ' ' || char === '\t' || char === '\n' || char === '\r';
-}
-
-function isLineBreak(char) {
-  return char === '\n' || char === '\r';
+  const gap = /(?:%[^\r\n]*[\r\n]|[^%{\\a-zA-Z])*\{/y;
+  gap.lastIndex = closingBrace + 1;
+  return gap.test(content) ? gap.lastIndex - 1 : -1;
 }
 
 /**
@@ -107,14 +66,13 @@ function isLineBreak(char) {
  */
 export function extractMacroMatches(latexContent) {
   return {
-    trio: parseLatexMacro(latexContent, 'resumeTrioHeading', 3),
     trioTitle: parseLatexMacro(latexContent, 'resumeTrioHeadingTitle', 4),
     quadDetails: parseLatexMacro(latexContent, 'resumeQuadHeadingDetails', 3),
     quadHeading: parseLatexMacro(latexContent, 'resumeQuadHeading', 4),
-    sectionType: Array.from(
-      latexContent.matchAll(
+    sectionType: [
+      ...latexContent.matchAll(
         /\\resumeSectionType\{([^}]*)\}\{([^}]*)\}\{([^}]*)\}/g
-      )
-    ),
+      ),
+    ],
   };
 }

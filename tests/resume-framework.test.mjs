@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  getResumeFrameworkCss,
-  RESUME_FRAMEWORK,
-} from '../scripts/modules/html/resume-framework.mjs';
+import { getStyles } from '../scripts/modules/html/template.mjs';
 
 test('framework CSS matches production sheet + layout primitives', () => {
-  const css = getResumeFrameworkCss();
+  const css = getStyles();
   assert.match(css, /\.resume-page\s*\{/);
   assert.match(css, /max-width:\s*210mm/);
   assert.match(css, /font-family:\s*"Source Sans Pro"/);
@@ -22,10 +19,4 @@ test('framework CSS matches production sheet + layout primitives', () => {
   assert.doesNotMatch(css, /--rf-page-bg/);
   assert.doesNotMatch(css, /text-wrap:\s*pretty/);
   assert.doesNotMatch(css, /min-height:\s*297mm/);
-});
-
-test('RESUME_FRAMEWORK class contract stays stable', () => {
-  assert.equal(RESUME_FRAMEWORK.sheet, 'resume-page');
-  assert.equal(RESUME_FRAMEWORK.trio, 'trio');
-  assert.equal(RESUME_FRAMEWORK.footer, 'converter-footer');
 });

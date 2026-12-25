@@ -7,14 +7,64 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  createDiagnostic,
-  findBudgetViolations,
-  serializeDiagnostics,
-} from '../modules/latex/diagnostics.mjs';
+import { findBudgetViolations } from '../modules/latex/diagnostics.mjs';
 import { assertHtmlLandmarks, assertPdfNonEmpty } from './fidelity.mjs';
 import { compileWithMake4ht } from './make4ht.mjs';
 import { detectTexTools } from './tex-tools.mjs';
+
+function certifiedDiagnostic({ code, message }) {
+  return { code, message, lane: 'certified' };
+}
+
+function certifiedResult({ tool = null, pdfPath = null, diagnostics = [], log = '' }) {
+  return {
+    success: diagnostics.length === 0,
+    lane: 'certified',
+    tool,
+    htmlPath: null,
+    pdfPath,
+    diagnostics,
+    diagnosticsJson: JSON.stringify(diagnostics),
+    error: diagnostics[0]?.message ?? null,
+    log,
+  };
+}
+
+/**
+ * First reason the compile output cannot be certified, or null when it can.
+ * @param {ReturnType<typeof compileWithMake4ht>} compiled
+ * @returns {{ code: string, message: string } | null}
+ */
+function findCompileProblem(compiled) {
+  if (!compiled.success) {
+    return { code: 'tex_compile_failed', message: compiled.error ?? 'certified compile failed' };
+  }
+
+  const html = assertHtmlLandmarks(readFileSync(compiled.htmlPath, 'utf8'));
+  if (!html.ok) {
+    return { code: html.reason, message: `Certified HTML failed fidelity check: ${html.reason}` };
+  }
+
+  if (!compiled.pdfPath) {
+    return { code: 'pdf_missing', message: 'Certified convert produced HTML but no PDF' };
+  }
+
+  const pdf = assertPdfNonEmpty(readFileSync(compiled.pdfPath));
+  return pdf.ok
+    ? null
+    : { code: pdf.reason, message: `Certified PDF failed fidelity check: ${pdf.reason}` };
+}
+
+/**
+ * PDF is the certified publish artifact. Web HTML is written by convert
+ * via the resume layout framework (fuzzy) so page layout stays usable.
+ */
+function publishPdf(compiledPdf, outputDir, basename) {
+  mkdirSync(outputDir, { recursive: true });
+  const pdfPath = join(outputDir, `${basename}.pdf`);
+  copyFileSync(compiledPdf, pdfPath);
+  return pdfPath;
+}
 
 /**
  * @param {{
@@ -25,158 +75,38 @@ import { detectTexTools } from './tex-tools.mjs';
  *   compileMake4ht?: typeof compileWithMake4ht,
  * }} options
  */
-export function compileCertifiedResume(options) {
-  const {
-    sourcePath,
-    outputDir,
-    basename = 'resume',
-    tools = detectTexTools(),
-    compileMake4ht = compileWithMake4ht,
-  } = options;
-
-  const latexContent = readFileSync(sourcePath, 'utf8');
-  const budgetDiagnostics = findBudgetViolations(latexContent, { lane: 'certified' });
-  if (budgetDiagnostics.length > 0) {
-    return {
-      success: false,
-      lane: 'certified',
-      tool: null,
-      htmlPath: null,
-      pdfPath: null,
-      diagnostics: budgetDiagnostics,
-      diagnosticsJson: serializeDiagnostics(budgetDiagnostics),
-      error: budgetDiagnostics[0].message,
-      log: '',
-    };
+export function compileCertifiedResume({
+  sourcePath,
+  outputDir,
+  basename = 'resume',
+  tools = detectTexTools(),
+  compileMake4ht = compileWithMake4ht,
+}) {
+  const violations = findBudgetViolations(readFileSync(sourcePath, 'utf8'));
+  if (violations.length > 0) {
+    return certifiedResult({ diagnostics: violations });
   }
 
   if (!tools.make4ht) {
-    const diagnostic = createDiagnostic({
-      code: 'tex_unavailable',
-      message: 'No TeX-running converter available (make4ht)',
-      lane: 'certified',
+    const message = 'No TeX-running converter available (make4ht)';
+    return certifiedResult({
+      diagnostics: [certifiedDiagnostic({ code: 'tex_unavailable', message })],
     });
-    return {
-      success: false,
-      lane: 'certified',
-      tool: null,
-      htmlPath: null,
-      pdfPath: null,
-      diagnostics: [diagnostic],
-      diagnosticsJson: serializeDiagnostics([diagnostic]),
-      error: diagnostic.message,
-      log: '',
-    };
   }
 
   const workDir = mkdtempSync(join(tmpdir(), 'resume-certified-'));
   try {
-    const paths = tools.paths ?? {};
-    const result = compileMake4ht({
+    const compiled = compileMake4ht({
       workDir,
       sourcePath,
-      make4htPath: paths.make4ht ?? undefined,
-      latexmkPath: paths.latexmk ?? undefined,
+      make4htPath: tools.make4ht,
+      latexmkPath: tools.latexmk,
     });
-    const tool = 'make4ht';
-
-    if (!result.success) {
-      const diagnostic = createDiagnostic({
-        code: 'tex_compile_failed',
-        message: result.error ?? 'certified compile failed',
-        lane: 'certified',
-      });
-      return {
-        success: false,
-        lane: 'certified',
-        tool,
-        htmlPath: null,
-        pdfPath: null,
-        diagnostics: [diagnostic],
-        diagnosticsJson: serializeDiagnostics([diagnostic]),
-        error: diagnostic.message,
-        log: result.log ?? '',
-      };
-    }
-
-    const html = readFileSync(result.htmlPath, 'utf8');
-    const htmlCheck = assertHtmlLandmarks(html);
-    if (!htmlCheck.ok) {
-      const diagnostic = createDiagnostic({
-        code: htmlCheck.reason,
-        message: `Certified HTML failed fidelity check: ${htmlCheck.reason}`,
-        lane: 'certified',
-      });
-      return {
-        success: false,
-        lane: 'certified',
-        tool,
-        htmlPath: null,
-        pdfPath: null,
-        diagnostics: [diagnostic],
-        diagnosticsJson: serializeDiagnostics([diagnostic]),
-        error: diagnostic.message,
-        log: result.log,
-      };
-    }
-
-    if (!result.pdfPath) {
-      const diagnostic = createDiagnostic({
-        code: 'pdf_missing',
-        message: 'Certified convert produced HTML but no PDF',
-        lane: 'certified',
-      });
-      return {
-        success: false,
-        lane: 'certified',
-        tool,
-        htmlPath: null,
-        pdfPath: null,
-        diagnostics: [diagnostic],
-        diagnosticsJson: serializeDiagnostics([diagnostic]),
-        error: diagnostic.message,
-        log: result.log,
-      };
-    }
-
-    const pdfBytes = readFileSync(result.pdfPath);
-    const pdfCheck = assertPdfNonEmpty(pdfBytes);
-    if (!pdfCheck.ok) {
-      const diagnostic = createDiagnostic({
-        code: pdfCheck.reason,
-        message: `Certified PDF failed fidelity check: ${pdfCheck.reason}`,
-        lane: 'certified',
-      });
-      return {
-        success: false,
-        lane: 'certified',
-        tool,
-        htmlPath: null,
-        pdfPath: null,
-        diagnostics: [diagnostic],
-        diagnosticsJson: serializeDiagnostics([diagnostic]),
-        error: diagnostic.message,
-        log: result.log,
-      };
-    }
-
-    mkdirSync(outputDir, { recursive: true });
-    // PDF is the certified publish artifact. Web HTML is written by convert
-    // via the resume layout framework (fuzzy) so page layout stays usable.
-    const pdfOut = join(outputDir, `${basename}.pdf`);
-    copyFileSync(result.pdfPath, pdfOut);
-
-    return {
-      success: true,
-      lane: 'certified',
-      tool,
-      htmlPath: null,
-      pdfPath: pdfOut,
-      diagnostics: [],
-      diagnosticsJson: serializeDiagnostics([]),
-      error: null,
-      log: result.log,
-    };
+    const run = { tool: 'make4ht', log: compiled.log };
+    const problem = findCompileProblem(compiled);
+    return problem
+      ? certifiedResult({ ...run, diagnostics: [certifiedDiagnostic(problem)] })
+      : certifiedResult({ ...run, pdfPath: publishPdf(compiled.pdfPath, outputDir, basename) });
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

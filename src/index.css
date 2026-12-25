@@ -1,4 +1,4 @@
-/* Site chrome only — resume sheet layout lives in resume-framework.css */
+/* Site chrome only — resume sheet layout lives in scripts/modules/html/styles */
 
 * {
   margin: 0;
@@ -39,10 +39,7 @@ body {
   transition: color 0.2s ease;
 }
 
-.theme-toggle:hover {
-  color: var(--link);
-}
-
+.theme-toggle:hover,
 .theme-toggle:active {
   color: var(--link);
 }
@@ -77,14 +74,14 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-.download-resume-button:hover:not(:disabled) {
+.download-resume-button:hover {
   background: var(--control-bg-hover);
   border-color: var(--control-border-hover);
   box-shadow: var(--control-shadow-hover);
   transform: translateY(-2px) scale(1.05);
 }
 
-.download-resume-button:active:not(:disabled) {
+.download-resume-button:active {
   background: var(--control-bg-active);
   box-shadow: var(--control-shadow-active);
   transform: translateY(0) scale(1);
@@ -95,13 +92,7 @@ body {
   outline-offset: 3px;
 }
 
-.download-resume-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.button-icon,
-.button-spinner {
+.button-icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,35 +100,9 @@ body {
   height: 24px;
 }
 
-.button-icon svg,
-.button-spinner svg {
+.button-icon svg {
   width: 100%;
   height: 100%;
-}
-
-.button-spinner svg {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.download-error {
-  padding: 8px 12px;
-  background-color: var(--error-bg);
-  color: var(--error-text);
-  border: 1px solid var(--error-border);
-  border-radius: 4px;
-  font-size: 12px;
-  max-width: 300px;
-  text-align: center;
 }
 
 /* Responsive design */
@@ -151,25 +116,20 @@ body {
     height: 48px;
   }
 
-  .button-icon,
-  .button-spinner {
+  .button-icon {
     width: 20px;
     height: 20px;
   }
 }
 
-/* Reduced motion: no lift/scale or spinning; colour changes apply instantly */
+/* Reduced motion: no lift/scale; colour changes apply instantly */
 @media (prefers-reduced-motion: reduce) {
   .download-resume-button {
     transition: none;
   }
 
-  .download-resume-button:hover:not(:disabled),
-  .download-resume-button:active:not(:disabled) {
+  .download-resume-button:hover,
+  .download-resume-button:active {
     transform: none;
-  }
-
-  .button-spinner svg {
-    animation: none;
   }
 }

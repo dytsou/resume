@@ -1,0 +1,59 @@
+.trio {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0.25rem 0;
+  position: relative;
+}
+.trio-title {
+  justify-self: start;
+  white-space: nowrap;
+}
+.trio-tech {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.trio-link {
+  justify-self: end;
+  white-space: nowrap;
+}
+.role {
+  font-size: 0.85rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.quad,
+.quad-details {
+  margin: 0.25rem 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.row .left,
+.row .right {
+  white-space: nowrap;
+}
+.row .right {
+  text-align: right;
+  color: var(--text-primary);
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: start;
+  gap: 0.5rem;
+}
+.skill-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.skill-sep,
+.macro {
+  display: none;
+}

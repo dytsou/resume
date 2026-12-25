@@ -3,11 +3,13 @@ import test from 'node:test';
 
 import {
   applyFinalCleanups,
-  mergeDateRanges,
+  cleanupParagraphWrappers,
+} from '../scripts/modules/html/transformers/cleanup.mjs';
+import { promoteHeadings } from '../scripts/modules/html/transformers/document.mjs';
+import {
   processHeadingListMacros,
   processListMacros,
-  promoteHeadings,
-} from '../scripts/modules/html/transformers.mjs';
+} from '../scripts/modules/html/transformers/lists.mjs';
 
 test('promotes headings and converts custom list markers', () => {
   assert.equal(
@@ -22,18 +24,12 @@ test('promotes headings and converts custom list markers', () => {
   );
 });
 
-test('converts heading list markers and merges open-ended date ranges', () => {
+test('converts heading list markers', () => {
   assert.equal(
     processHeadingListMacros(
       '<span class="macro macro-resumeHeadingListStart"></span>Skills<span class="macro macro-resumeHeadingListEnd"></span>'
     ),
     '<div class="resume-heading-list">Skills</div>'
-  );
-  assert.match(
-    mergeDateRanges(
-      '<div class="quad-details"><span class="date">2024 –</span><div class="left"><em>Engineer</em></div><span>Present</span></div>'
-    ),
-    /2024 – Present/
   );
 });
 
@@ -43,5 +39,21 @@ test('removes duplicate external-link attributes during final cleanup', () => {
       '<a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a>'
     ),
     '<a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a>'
+  );
+});
+
+test('unwraps paragraphs around layout blocks, including empty ones', () => {
+  assert.equal(
+    cleanupParagraphWrappers('<p>Intro</p><p></p><p><div class="quad">A</div></p>'),
+    '<p>Intro</p><div class="quad">A</div>'
+  );
+});
+
+test('drops the leftover columns of a trio whose title was swallowed', () => {
+  assert.equal(
+    cleanupParagraphWrappers(
+      '<div class="quad"><div>A</div></div>\n<div class="trio-tech"><em>T</em></div>\n<div class="trio-link">L</div>\n</div>'
+    ),
+    '<div class="quad"><div>A</div></div>\n\n</div>'
   );
 });

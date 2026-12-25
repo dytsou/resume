@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import test from 'node:test';
 
-const mainSource = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-const themeSource = readFileSync(new URL('../src/theme.js', import.meta.url), 'utf8');
-const themeModuleUrl = `data:text/javascript;base64,${Buffer.from(themeSource).toString('base64')}`;
+// main.js imports its stylesheet, which only Vite understands.
+registerHooks({
+  load: (url, context, nextLoad) =>
+    url.endsWith('.css')
+      ? { format: 'module', source: '', shortCircuit: true }
+      : nextLoad(url, context),
+});
 
 function createElement() {
   const attributes = new Map();
@@ -54,12 +58,8 @@ async function loadMain({ initialTheme, storage }) {
 
   Object.assign(globalThis, { document, window, localStorage: storage });
 
-  const source = mainSource
-    .replace("import './index.css';", '')
-    .replace("from './theme.js';", `from '${themeModuleUrl}';`);
-
   try {
-    await import(`data:text/javascript;base64,${Buffer.from(`${source}\n// ${crypto.randomUUID()}`).toString('base64')}`);
+    await import(`../src/main.js?${crypto.randomUUID()}`);
     return { root, toggle };
   } finally {
     for (const [name, descriptor] of previousGlobals) {

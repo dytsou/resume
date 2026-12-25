@@ -50,29 +50,14 @@ export function texSpawnEnv(binaryPath, baseEnv = process.env) {
 }
 
 /**
- * @returns {{
- *   texAvailable: boolean,
- *   make4ht: boolean,
- *   latexmk: boolean,
- *   xelatex: boolean,
- *   paths: { make4ht: string | null, latexmk: string | null, xelatex: string | null }
- * }}
+ * Absolute path of each TeX tool, or null when it is not installed.
+ * The certified lane needs make4ht; latexmk/xelatex alone are not enough.
+ * @returns {{ make4ht: string | null, latexmk: string | null, xelatex: string | null }}
  */
 export function detectTexTools() {
-  const paths = {
+  return {
     make4ht: resolveBinary('make4ht'),
     latexmk: resolveBinary('latexmk'),
     xelatex: resolveBinary('xelatex'),
-  };
-  const make4ht = Boolean(paths.make4ht);
-  const latexmk = Boolean(paths.latexmk);
-  const xelatex = Boolean(paths.xelatex);
-  return {
-    // Certified lane is make4ht-only; latexmk/xelatex alone are not enough.
-    texAvailable: make4ht,
-    make4ht,
-    latexmk,
-    xelatex,
-    paths,
   };
 }

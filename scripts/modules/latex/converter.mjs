@@ -11,45 +11,34 @@ import { toHtml } from 'hast-util-to-html';
 import { extractMetadata } from '../../shared/utils.mjs';
 import { extractMacroMatches } from './parser.mjs';
 import { replaceIconMacros } from '../html/helpers.mjs';
+import { applyFinalCleanups, cleanupParagraphWrappers } from '../html/transformers/cleanup.mjs';
+import { processContactHeader } from '../html/transformers/contact-header.mjs';
 import {
+  processAbstract,
   processTitleBlock,
   promoteHeadings,
-  processAbstract,
   replaceMathPipes,
-  processContactHeader,
-  processTrioHeadings,
+} from '../html/transformers/document.mjs';
+import {
   processQuadDetails,
-  mergeDateRanges,
-  processTechnicalSkills,
   processQuadHeadings,
-  processListMacros,
-  processHeadingListMacros,
-  cleanupParagraphWrappers,
-  applyFinalCleanups,
-} from '../html/transformers.mjs';
+  processTechnicalSkills,
+  processTrioHeadings,
+} from '../html/transformers/entries.mjs';
+import { processHeadingListMacros, processListMacros } from '../html/transformers/lists.mjs';
 import { wrapInHtmlTemplate } from '../html/template.mjs';
 
 /**
  * Converts LaTeX content to styled HTML
  */
-export function convertLatexToHtml(latexContent, filename) {
+export function convertLatexToHtml(latexContent) {
   try {
-    // Parse LaTeX to AST
-    const ast = parse(latexContent);
-
-    // Convert AST to HAST (HTML AST)
-    const hast = unified().use(unifiedLatexToHast).runSync(ast);
-
-    // Generate raw HTML from HAST
-    let html = toHtml(hast);
-
-    // Extract metadata
+    const hast = unified().use(unifiedLatexToHast).runSync(parse(latexContent));
     const metadata = extractMetadata(latexContent);
-
-    // Extract macro matches for processing
     const macros = extractMacroMatches(latexContent);
 
-    // Apply transformations in order
+    // Order matters: later steps match the markup that earlier ones emit
+    let html = toHtml(hast);
     html = processTitleBlock(html, metadata);
     html = promoteHeadings(html);
     html = processAbstract(html);
@@ -57,7 +46,6 @@ export function convertLatexToHtml(latexContent, filename) {
     html = processContactHeader(html);
     html = processTrioHeadings(html, macros.trioTitle);
     html = processQuadDetails(html, macros.quadDetails);
-    html = mergeDateRanges(html);
     html = processTechnicalSkills(html, macros.sectionType);
     html = processQuadHeadings(html, macros.quadHeading);
     html = processListMacros(html);
@@ -66,10 +54,12 @@ export function convertLatexToHtml(latexContent, filename) {
     html = replaceIconMacros(html);
     html = applyFinalCleanups(html);
 
-    // Wrap in full HTML document
-    const styledHtml = wrapInHtmlTemplate(html, metadata);
-
-    return { html: styledHtml, metadata, success: true, error: null };
+    return {
+      html: wrapInHtmlTemplate(html, metadata),
+      metadata,
+      success: true,
+      error: null,
+    };
   } catch (error) {
     return { html: null, metadata: null, success: false, error: error.message };
   }

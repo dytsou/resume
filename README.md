@@ -110,12 +110,19 @@ The publish workflow publishes the `@dytsou/resume-converter` package to npmjs a
 resume/
 ├── latex/                         # LaTeX source documents
 ├── scripts/
-│   ├── commands/                  # CLI entry points
+│   ├── convert-latex.mjs          # CLI entry point (`pnpm run convert`)
+│   ├── commands/                  # Conversion command
+│   ├── compile/                   # Certified TeX compile and fidelity checks
+│   ├── modules/convert/           # Certified and fuzzy lanes, manifest
 │   ├── modules/latex/             # LaTeX parsing and conversion
-│   ├── modules/html/              # HTML transformations and template
+│   ├── modules/html/
+│   │   ├── components/            # Contact, entry and skill markup
+│   │   ├── transformers/          # LaTeX HTML -> component markup, cleanup
+│   │   └── styles/                # Resume CSS, joined in template.mjs
 │   └── shared/                    # Shared configuration and utilities
 ├── src/
-│   └── main.js                    # Small Vanilla JS enhancements
+│   ├── main.js                    # Small Vanilla JS enhancements
+│   └── components/                # Theme toggle and download button
 ├── public/                        # Static assets and generated conversion output
 ├── tests/                         # Node.js unit tests
 ├── vite.config.ts                 # Vite and deployment path configuration

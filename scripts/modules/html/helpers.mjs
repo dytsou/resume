@@ -10,10 +10,7 @@ import { ICON_MAP } from '../../shared/config.mjs';
 export function replaceIconMacros(html) {
   return html.replace(
     /<span class="macro macro-(fa\w+)"><\/span>/g,
-    (_, macro) => {
-      const cls = ICON_MAP[macro] || 'fas fa-circle';
-      return `<i class="${cls}"></i>`;
-    }
+    (_, macro) => `<i class="${ICON_MAP[macro] || 'fas fa-circle'}"></i>`
   );
 }
 
@@ -38,27 +35,20 @@ export function parseHrefCommand(hrefString) {
   const match = hrefString.match(/\\href\{([^}]+)\}\{([^}]+)\}/);
   if (!match) return null;
 
+  // The text capture stops at the first "}", so \uline{...} is always unclosed here.
   const [, url, text] = match;
-  const cleanedText = text
-    .replaceAll(/\\uline\{([^}]+)\}/g, '$1')
-    .replace(/\\uline\{([^}]*)$/g, '$1');
-
-  return { url, text: cleanedText };
+  return { url, text: text.replace(String.raw`\uline{`, '') };
 }
 
 /**
  * Converts href command to HTML anchor element
  */
 export function hrefToAnchor(hrefString, makeBold = false) {
-  if (!hrefString.includes(String.raw`\href{`)) {
-    return makeBold ? `<strong>${hrefString}</strong>` : hrefString;
-  }
+  const link = parseHrefCommand(hrefString);
+  const text = link ? link.text : hrefString;
+  const content = makeBold ? `<strong>${text}</strong>` : text;
 
-  const parsed = parseHrefCommand(hrefString);
-  if (!parsed) {
-    return makeBold ? `<strong>${hrefString}</strong>` : hrefString;
-  }
-
-  const content = makeBold ? `<strong>${parsed.text}</strong>` : parsed.text;
-  return `<a href="${parsed.url}" target="_blank" rel="noopener noreferrer">${content}</a>`;
+  return link
+    ? `<a href="${link.url}" target="_blank" rel="noopener noreferrer">${content}</a>`
+    : content;
 }
