@@ -1,11 +1,11 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { SITE } from './scripts/shared/config.mjs';
+import { SITE } from './scripts/shared/config.mts';
 import {
   createStaticIndex,
   fillSiteMeta,
-} from './scripts/shared/static-index.mjs';
+} from './scripts/shared/static-index.mts';
 import { BASE_PATH, CANONICAL_ORIGIN } from './cloudflare.config.ts';
 
 // Served under BASE_PATH (cloudflare.config.ts), in dev too.

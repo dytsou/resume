@@ -17,7 +17,7 @@ This project converts LaTeX documents into styled, responsive HTML and serves th
 
 ## Requirements
 
-- Node.js 24 or newer
+- Node.js 26.15.1 or newer
 - pnpm 11 (enabled with Corepack)
 - Optional for certified convert: TeX Live with XeLaTeX and `make4ht` — see `scripts/tex/tl_packages`
 
@@ -64,7 +64,7 @@ Generated HTML (and certified PDF) files are written to `public/converted-docs/`
 
 The site is served at `/resume/` everywhere, including `pnpm run dev`. The public path (`BASE_PATH`) and canonical origin are defined only in `cloudflare.config.ts`; the Worker receives them as bindings, and `vite.config.ts` imports `BASE_PATH`. `assets.basePath` uses it too, so the build output keeps its files at the root while Workers Static Assets serves them under the prefix. Vite's `base` (overridable with the `BASE_PATH` env var) matches it. Paths in `public/_headers` use the full public path, including `/resume`.
 
-The site title, description and footer details are in `SITE` in `scripts/shared/config.mjs`.
+The site title, description and footer details are in `SITE` in `scripts/shared/config.mts`.
 
 When `public/converted-docs/resume.pdf` exists after convert, the download button links to that file under the site base path.
 
@@ -89,7 +89,7 @@ When `public/converted-docs/resume.pdf` exists after convert, the download butto
 
 `.github/workflows/ci.yml` runs Biome formatting and lint checks, tests, type checking, and a production build on pushes and pull requests. The main-branch build verifies `.cloudflare/output/v1/workers/default/assets/index.html` and `worker.config.json` (the Cloudflare Vite plugin's Build Output Specification), and checks the `/resume/` asset prefix.
 
-`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It builds the Worker with `vite build`, replaces the static files with the artifact's `v1/workers/default/assets`, and runs `cf deploy --prebuilt`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/redirect.mjs` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
+`.github/workflows/deploy.yml` runs after successful CI on `main` (or manually). It builds the Worker with `vite build`, replaces the static files with the artifact's `v1/workers/default/assets`, and runs `cf deploy --prebuilt`: the Worker code and config come from the checked-out commit, and the build artifact (downloaded outside the workspace) only supplies the static files. Only CI runs triggered by a push to this repository's `main` deploy. The `resume` Worker takes the routes `dy.tsou.me/resume` and `dy.tsou.me/resume/*`, which are more specific than the `dytsou/site` front door's `dy.tsou.me/*`, so those requests reach it directly. `worker/redirect.ts` only sees requests outside `/resume` and redirects them to `https://dy.tsou.me/resume/`.
 
 The configured deployment URLs are:
 
@@ -104,7 +104,7 @@ pnpm run deploy
 
 The GitHub Actions deployment requires `CLOUDFLARE_API_TOKEN` (Workers Scripts edit on the account, Workers Routes edit on the `tsou.me` zone) and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
-The publish workflow publishes the `@dytsou/resume-converter` package to npmjs and GitHub Packages when its package or converter sources change.
+The publish workflow publishes the `@dytsou/resume-converter` package to npmjs and GitHub Packages when its package or converter sources change. `prepack` compiles `scripts/` and `src/` to JavaScript first, because Node.js does not run TypeScript from `node_modules`.
 
 ## Project Structure
 
@@ -112,7 +112,7 @@ The publish workflow publishes the `@dytsou/resume-converter` package to npmjs a
 resume/
 ├── latex/                         # LaTeX source documents
 ├── scripts/
-│   ├── convert-latex.mjs          # CLI entry point (`pnpm run convert`)
+│   ├── convert-latex.mts          # CLI entry point (`pnpm run convert`)
 │   ├── commands/                  # Conversion command
 │   ├── compile/                   # Certified TeX compile and fidelity checks
 │   ├── modules/convert/           # Certified and fuzzy lanes, manifest
@@ -120,15 +120,15 @@ resume/
 │   ├── modules/html/
 │   │   ├── components/            # Contact, entry and skill markup
 │   │   ├── transformers/          # LaTeX HTML -> component markup, cleanup
-│   │   └── styles/                # Resume CSS, joined in template.mjs
+│   │   └── styles/                # Resume CSS, joined in template.mts
 │   └── shared/                    # Shared configuration and utilities
 ├── src/
-│   ├── main.js                    # Small Vanilla JS enhancements
+│   ├── main.ts                    # Small Vanilla JS enhancements
 │   └── components/                # Theme toggle and download button
 ├── public/                        # Static assets and generated conversion output
 ├── tests/                         # Node.js unit tests
 ├── vite.config.ts                 # Vite and deployment path configuration
-├── worker/redirect.mjs            # Redirects requests outside /resume to the canonical URL
+├── worker/redirect.ts             # Redirects requests outside /resume to the canonical URL
 └── cloudflare.config.ts           # Cloudflare Worker, assets and routes
 ```
 

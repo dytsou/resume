@@ -25,6 +25,10 @@ dist-ssr
 
 public/
 
+# emitted by prepack (tsconfig.build.json)
+scripts/**/*.mjs
+src/**/*.js
+
 # wrangler files
 .wrangler
 .dev.vars*
