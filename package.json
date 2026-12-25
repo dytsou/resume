@@ -15,7 +15,7 @@
     "check": "biome check .",
     "preview": "pnpm run build && vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "release": "pnpm run convert && pnpm run build && pnpm run publish",
+    "release": "pnpm run build && pnpm run publish:npmjs",
     "publish:npmjs": "pnpm publish --access public --registry https://registry.npmjs.org",
     "prepare": "command -v husky >/dev/null 2>&1 && husky || true",
     "deploy": "pnpm run build && cf deploy --prebuilt"
@@ -44,7 +44,6 @@
     "url": "git+https://github.com/dytsou/resume.git"
   },
   "files": [
-    "dist",
     "scripts",
     "src",
     "index.html",
