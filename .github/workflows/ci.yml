@@ -22,16 +22,8 @@ jobs:
           ref: ${{ github.head_ref }}
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Set up Node.js and dependencies
+        uses: ./.github/actions/setup
 
       - name: Format with Biome
         id: format
@@ -70,16 +62,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Set up Node.js and dependencies
+        uses: ./.github/actions/setup
 
       - name: Check formatting with Biome
         run: pnpm run format:check
@@ -97,16 +81,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Set up Node.js and dependencies
+        uses: ./.github/actions/setup
 
       - name: Run tests
         run: pnpm test
@@ -121,16 +97,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Set up Node.js and dependencies
+        uses: ./.github/actions/setup
 
       - name: Run TypeScript type check
         run: pnpm run typecheck
@@ -145,16 +113,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Set up Node.js and dependencies
+        uses: ./.github/actions/setup
 
       - name: Install TeX Live
         uses: zauguin/install-texlive@fa045554710d6b4e26d4fe1bb398e2f8cf21ce95 # v4.5.1
