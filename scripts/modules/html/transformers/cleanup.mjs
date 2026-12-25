@@ -10,17 +10,6 @@ function stripTagBefore(html, tag, following) {
 }
 
 /**
- * A quad heading directly before a trio swallows the trio's title.
- * Drops the tech and link columns that are left behind.
- */
-function dropTruncatedTrio(html) {
-  return html.replace(
-    /(<\/div>\s*<\/div>\s*)<div class="trio-tech">[\s\S]*?<\/div>\s*<div class="trio-link">[\s\S]*?<\/div>/,
-    '$1'
-  );
-}
-
-/**
  * Strips the paragraph tags left around block elements
  */
 export function cleanupParagraphWrappers(html) {
@@ -33,7 +22,6 @@ export function cleanupParagraphWrappers(html) {
     .replace(/(<\/ul>)\s*<\/p>/g, '$1')
     .replace(/(<\/div>)(?:\s*<\/p>){1,2}/g, '$1');
   result = stripTagBefore(result, '</p>', '<div class="trio">');
-  result = dropTruncatedTrio(result);
   return stripTagBefore(result, '<p>', '</div>');
 }
 

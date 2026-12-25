@@ -7,13 +7,21 @@ import { renderSkills } from '../components/skills.mjs';
 import { hrefToAnchor } from '../helpers.mjs';
 import { normalizeDateText, normalizeWhitespace } from './text.mjs';
 
+// Where the plain-text arguments of a heading end. An earlier step may already have
+// rendered the next heading, so its markup counts too.
+const HEADING_END = '<ul|<span|<div class="(?:trio|quad)|</div|</p|$';
+
 /**
- * Replaces the nth `pattern` match with the nth parsed macro.
- * Matches without a parsed macro are left untouched.
+ * Replaces the nth `macroName` placeholder with the nth parsed macro.
+ * Placeholders without a parsed macro are left untouched.
  */
-function replaceMacros(html, pattern, macros, render) {
+function replaceMacros(html, macroName, macros, render) {
+  const placeholder = new RegExp(
+    String.raw`<span class="macro macro-${macroName}"></span>[\s\S]*?(?=${HEADING_END})`,
+    'g'
+  );
   let index = 0;
-  return html.replace(pattern, (match) => {
+  return html.replace(placeholder, (match) => {
     const macro = macros[index++];
     return macro ? render(macro) : match;
   });
@@ -25,7 +33,7 @@ function replaceMacros(html, pattern, macros, render) {
 export function processTrioHeadings(html, macros) {
   return replaceMacros(
     html,
-    /<span class="macro macro-resumeTrioHeadingTitle"><\/span>[\s\S]*?(?=<ul|<span|<\/div|<\/p)/g,
+    'resumeTrioHeadingTitle',
     macros,
     ([, title, tech, link, role]) =>
       renderTrio({ title, tech, link: hrefToAnchor(link), role })
@@ -38,7 +46,7 @@ export function processTrioHeadings(html, macros) {
 export function processQuadDetails(html, macros) {
   return replaceMacros(
     html,
-    /<span class="macro macro-resumeQuadHeadingDetails"><\/span>[\s\S]*?(?=<ul|<span|<\/div|<\/p)/g,
+    'resumeQuadHeadingDetails',
     macros,
     ([, link, dateText, role]) =>
       renderQuadDetails({
@@ -55,7 +63,7 @@ export function processQuadDetails(html, macros) {
 export function processQuadHeadings(html, macros) {
   return replaceMacros(
     html,
-    /<span class="macro macro-resumeQuadHeading"><\/span>[\s\S]*?(?=<ul|<span|<\/div|<\/p|$)/g,
+    'resumeQuadHeading',
     macros,
     ([, school, location, degree, dateText]) =>
       renderQuad({ school, location, degree, dateRange: normalizeDateText(dateText) })

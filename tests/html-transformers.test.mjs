@@ -48,12 +48,3 @@ test('unwraps paragraphs around layout blocks, including empty ones', () => {
     '<p>Intro</p><div class="quad">A</div>'
   );
 });
-
-test('drops the leftover columns of a trio whose title was swallowed', () => {
-  assert.equal(
-    cleanupParagraphWrappers(
-      '<div class="quad"><div>A</div></div>\n<div class="trio-tech"><em>T</em></div>\n<div class="trio-link">L</div>\n</div>'
-    ),
-    '<div class="quad"><div>A</div></div>\n\n</div>'
-  );
-});
