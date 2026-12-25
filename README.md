@@ -75,7 +75,7 @@ When `public/converted-docs/resume.pdf` exists after convert, the download butto
 | `pnpm run convert:latex` | Run the LaTeX conversion module directly           |
 | `pnpm run build`         | Convert LaTeX files and build the Vite application |
 | `pnpm run preview`       | Build and serve locally with Wrangler              |
-| `pnpm run lint`          | Run the Biome linter                               |
+| `pnpm run lint`          | Run Biome lint (150 lines/file, 40/function max)   |
 | `pnpm run check`         | Check formatting and lint rules with Biome         |
 | `pnpm run typecheck`     | Run the TypeScript checker                         |
 | `pnpm test`              | Run Node.js tests                                  |

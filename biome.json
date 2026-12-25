@@ -8,7 +8,7 @@
   "files": {
     "ignoreUnknown": false,
     "includes": [
-      "**/*.{ts,tsx,js,jsx,json,css,md}",
+      "**/*.{ts,tsx,js,jsx,mjs,json,css,md}",
       "!**/node_modules",
       "!**/pnpm-lock.yaml",
       "!**/dist",
@@ -22,6 +22,7 @@
   },
   "formatter": {
     "enabled": true,
+    "includes": ["**", "!**/*.mjs"],
     "formatWithErrors": false,
     "indentStyle": "space",
     "indentWidth": 2,
@@ -37,12 +38,22 @@
     "enabled": true,
     "rules": {
       "preset": "none",
+      "complexity": {
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": { "maxLines": 40 }
+        }
+      },
       "style": {
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": { "maxLines": 150 }
+        },
         "noNestedTernary": "off",
         "useBlockStatements": "off"
       }
     },
-    "includes": ["**/*.{ts,tsx,js}"]
+    "includes": ["**/*.{ts,tsx,js,mjs,css}"]
   },
   "javascript": {
     "formatter": {
