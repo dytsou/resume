@@ -40,7 +40,7 @@ jobs:
 
       - name: Publish to npmjs
         id: npmjs
-        uses: dytsou/release/npm-publish@4f1ec0341aeec7f438eadc1f3ba1a9d15e111ee3 # v1.8.0
+        uses: dytsou/release/npm-publish@ca45691cb841ae4c22b0813fea754f0d1dd0eef8 # v1.8.2
         with:
           node-version: ">=26.15.1"
 
